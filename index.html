@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HH Goa 2026 — Builder ID Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green-dark:  #026836;
+    --green-mid:   #1a4a2e;
+    --green-card:  #1f5c38;
+    --gold:        #f5c842;
+    --gold-dim:    rgba(245,200,66,0.15);
+    --pink:        #e8175d;
+    --cream:       #f0ead6;
+    --white:       #ffffff;
+    --muted:       rgba(255,255,255,0.5);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Space Grotesk', sans-serif;
+    background: var(--green-dark);
+    color: #fff;
+    min-height: 100vh;
+  }
+
+  /* ─── HERO BANNER ─── */
+  .site-banner {
+    width: 100%;
+    display: block;
+    line-height: 0;
+    background: #1a5c2e;
+  }
+  .site-banner img {
+    width: 100%;
+    height: auto;
+    display: block;
+    max-height: 340px;
+    object-fit: cover;
+    object-position: center;
+  }
+  .banner-cta-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 14px 24px;
+    background: #1a5230;
+    border-bottom: 2px solid rgba(245,200,66,0.25);
+    flex-wrap: wrap;
+  }
+  .banner-btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 10px 24px; border-radius: 8px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 14px; font-weight: 700;
+    text-decoration: none; cursor: pointer;
+    transition: all 0.18s; letter-spacing: 0.04em;
+    border: none;
+  }
+  .banner-btn-apply {
+    background: var(--gold);
+    color: #0d2e1a;
+    box-shadow: 0 2px 12px rgba(245,200,66,0.35);
+  }
+  .banner-btn-apply:hover {
+    filter: brightness(1.1);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 18px rgba(245,200,66,0.5);
+  }
+  .banner-btn-site {
+    background: transparent;
+    color: var(--gold);
+    border: 1.5px solid rgba(245,200,66,0.5);
+  }
+  .banner-btn-site:hover {
+    background: rgba(245,200,66,0.1);
+    border-color: var(--gold);
+    transform: translateY(-1px);
+  }
+  .banner-btn svg { flex-shrink: 0; }
+  .banner-sep {
+    width: 1px; height: 28px;
+    background: rgba(245,200,66,0.2);
+    display: none; /* hidden on mobile, shown on wider */
+  }
+  @media(min-width: 480px) { .banner-sep { display: block; } }
+
+  /* ─── POSTER BANNER ─── */
+  .poster-banner {
+    width: 100%;
+    line-height: 0;
+    background: #1a5c2e;
+  }
+  .poster-banner img {
+    width: 100%;
+    height: auto;
+    display: block;
+    aspect-ratio: 2934 / 882;
+    object-fit: cover;
+    object-position: center top;
+  }
+
+  /* HEADER */
+  header {
+    padding: 12px 24px;
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(13,46,26,0.97);
+    border-bottom: 1px solid rgba(245,200,66,0.2);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .logo-row { display: flex; align-items: center; gap: 10px; }
+  .logo-hh { font-size: 17px; font-weight: 700; color: #fff; }
+  .logo-hh span { color: var(--gold); }
+  .logo-sub { font-size: 9px; letter-spacing: 0.16em; color: rgba(245,200,66,0.6); text-transform: uppercase; margin-top: 1px; }
+  .header-badge { background: var(--pink); color: #fff; font-size: 11px; font-weight: 700;
+    letter-spacing: 0.12em; padding: 5px 14px; border-radius: 6px; text-transform: uppercase; }
+
+  /* HERO */
+  .hero { text-align: center; padding: 36px 20px 28px; background: var(--green-dark); }
+  h1 { font-size: clamp(24px, 5vw, 40px); font-weight: 800; line-height: 1.15; margin-bottom: 8px; }
+  h1 em { font-style: normal; color: var(--gold); }
+  .hero-sub { font-size: 14px; color: var(--muted); }
+  .hero-sub strong { color: var(--gold); font-weight: 600; }
+
+  /* MAIN LAYOUT — 3 columns: fields | photo editor | card preview */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 300px 1fr 1fr;
+    gap: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px 20px 60px;
+    align-items: start;
+  }
+  @media(max-width: 1000px) {
+    .main-grid { grid-template-columns: 1fr 1fr; }
+    .panel-fields { grid-column: 1 / -1; }
+  }
+  @media(max-width: 640px) {
+    .main-grid { grid-template-columns: 1fr; }
+    .panel-fields { grid-column: auto; }
+  }
+
+  /* PANEL */
+  .panel {
+    background: var(--green-card);
+    border: 1px solid rgba(245,200,66,0.18);
+    border-radius: 18px; padding: 22px;
+  }
+  .panel-label {
+    font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 16px; font-weight: 600;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .panel-label::after { content:''; flex:1; height:1px; background:rgba(245,200,66,0.18); }
+
+  /* UPLOAD */
+  .upload-zone {
+    border: 2px dashed rgba(245,200,66,0.3);
+    border-radius: 12px; padding: 22px 16px;
+    text-align: center; cursor: pointer;
+    transition: all 0.2s; background: rgba(0,0,0,0.2);
+    position: relative; margin-bottom: 18px;
+  }
+  .upload-zone:hover, .upload-zone.drag-over {
+    border-color: var(--gold); background: var(--gold-dim);
+  }
+  .upload-zone input[type="file"] {
+    position: absolute; inset: 0; opacity: 0; cursor: pointer; width:100%; height:100%;
+  }
+  .upload-icon { width:40px; height:40px; border:1.5px solid rgba(245,200,66,0.35);
+    border-radius:50%; display:flex; align-items:center; justify-content:center;
+    margin:0 auto 10px; color:var(--gold); }
+  .upload-main { font-size:14px; font-weight:500; margin-bottom:3px; }
+  .upload-sub { font-size:11px; color:var(--muted); }
+
+  /* FIELDS */
+  .field { margin-bottom: 14px; }
+  label { display:block; font-size:10px; font-weight:600; letter-spacing:0.08em;
+    color:rgba(245,200,66,0.75); margin-bottom:5px; text-transform:uppercase; }
+  input[type="text"] {
+    width:100%; background:rgba(0,0,0,0.3);
+    border:1px solid rgba(245,200,66,0.2); border-radius:8px;
+    padding:10px 13px; font-family:'Space Grotesk',sans-serif;
+    font-size:14px; color:#fff; outline:none; transition:border-color 0.2s;
+  }
+  input[type="text"]:focus { border-color:var(--gold); box-shadow:0 0 0 3px rgba(245,200,66,0.1); }
+  input[type="text"]::placeholder { color:rgba(255,255,255,0.25); }
+
+  /* AI BTN */
+  .gen-btn { display:flex; align-items:center; gap:7px; margin-top:6px;
+    background:none; border:none; font-family:'JetBrains Mono',monospace; font-size:11px;
+    color:var(--gold); cursor:pointer; opacity:0.8; transition:opacity 0.15s; padding:3px 0; }
+  .gen-btn:hover { opacity:1; }
+  .spinner { width:13px; height:13px; border:2px solid rgba(245,200,66,0.2);
+    border-top-color:var(--gold); border-radius:50%; animation:spin 0.7s linear infinite; display:none; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+
+  /* BUTTONS */
+  .actions { display:flex; gap:10px; margin-top:6px; flex-wrap:wrap; }
+  .btn { flex:1; padding:12px 16px; border-radius:10px;
+    font-family:'Space Grotesk',sans-serif; font-size:14px; font-weight:600;
+    cursor:pointer; border:none; transition:all 0.2s;
+    display:flex; align-items:center; justify-content:center; gap:7px; min-width:110px; }
+  .btn-gold { background:var(--gold); color:#0d2e1a; }
+  .btn-gold:hover { filter:brightness(1.08); transform:translateY(-1px); }
+  .btn-gold:disabled { opacity:0.35; transform:none; cursor:not-allowed; }
+  .btn-outline { background:transparent; border:1px solid rgba(245,200,66,0.35); color:var(--gold); }
+  .btn-outline:hover { background:var(--gold-dim); border-color:var(--gold); }
+  .btn-x { background:#000; border:1px solid rgba(255,255,255,0.12); color:#fff; flex:0 0 auto; }
+  .btn-x:hover { background:#111; }
+  .btn-sm { padding: 8px 12px; font-size: 12px; min-width: 0; flex: 0 0 auto; }
+  .btn-icon { padding: 8px; flex: 0 0 auto; min-width: 0; }
+
+  /* ─── PHOTO EDITOR ─── */
+  .photo-editor-wrap {
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .photo-editor-wrap.visible { display: flex; }
+
+  .editor-canvas-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 12px;
+    overflow: hidden;
+    background: rgba(0,0,0,0.4);
+    border: 1px solid rgba(245,200,66,0.2);
+    cursor: grab;
+  }
+  .editor-canvas-wrap:active { cursor: grabbing; }
+
+  /* The clip circle overlay */
+  .editor-canvas-wrap::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+    box-shadow: inset 0 0 0 9999px rgba(0,0,0,0.55);
+    /* Punch a circle hole with radial-gradient mask */
+    mask-image: radial-gradient(circle 44% at 50% 50%, transparent 100%, black 100%);
+    -webkit-mask-image: radial-gradient(circle 44% at 50% 50%, transparent 100%, black 100%);
+    pointer-events: none;
+  }
+
+  /* Circle guide ring */
+  .editor-canvas-wrap::before {
+    content: '';
+    position: absolute;
+    left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    width: 88%; height: 88%;
+    border-radius: 50%;
+    border: 2px dashed rgba(245,200,66,0.5);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  #editorCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .editor-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+  }
+  .editor-controls .btn {
+    flex: 0 0 auto;
+    padding: 8px 12px;
+    font-size: 12px;
+    min-width: 0;
+  }
+
+  .zoom-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .zoom-row label { margin-bottom: 0; font-size: 10px; white-space: nowrap; }
+  input[type="range"] {
+    flex: 1;
+    -webkit-appearance: none;
+    height: 4px;
+    background: rgba(245,200,66,0.2);
+    border-radius: 2px;
+    outline: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: var(--gold);
+    cursor: pointer;
+  }
+
+  /* ─── CARD PREVIEW ─── */
+  .preview-wrap { display:flex; flex-direction:column; align-items:center; gap:16px; }
+  .card-canvas-wrap { width: 100%; max-width: 360px; }
+  #cardCanvas {
+    border-radius: 20px;
+    width: 100%;
+    height: auto;
+    display: block;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(245,200,66,0.15);
+  }
+  .preview-actions { display:flex; gap:10px; width:100%; justify-content:center; flex-wrap:wrap; }
+  .empty-state { aspect-ratio: 3/4; max-width: 280px; width:100%;
+    background:rgba(0,0,0,0.25); border-radius:18px;
+    border:1px dashed rgba(245,200,66,0.18);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:10px; color:rgba(255,255,255,0.3); font-size:13px; text-align: center; padding: 20px; }
+
+  #toast { position:fixed; bottom:22px; left:50%; transform:translateX(-50%) translateY(80px);
+    background:var(--green-card); border:1px solid rgba(245,200,66,0.3);
+    color:#fff; padding:11px 22px; border-radius:100px;
+    font-size:13px; font-weight:500; z-index:1000;
+    transition:transform 0.3s ease; white-space:nowrap; }
+  #toast.show { transform:translateX(-50%) translateY(0); }
+
+  footer { text-align:center; padding:24px; font-size:12px;
+    color:rgba(255,255,255,0.3); border-top:1px solid rgba(245,200,66,0.08); }
+  footer strong { color:var(--gold); }
+
+  /* ─── ABOUT MODAL ─── */
+  .about-overlay {
+    display: none;
+    position: fixed; inset: 0; z-index: 500;
+    background: rgba(0,0,0,0.65);
+    backdrop-filter: blur(6px);
+    align-items: center; justify-content: center;
+  }
+  .about-overlay.open { display: flex; }
+  .about-modal {
+    background: var(--green-card);
+    border: 1px solid rgba(245,200,66,0.25);
+    border-radius: 20px;
+    padding: 36px 32px 32px;
+    max-width: 420px; width: 90%;
+    position: relative;
+    box-shadow: 0 32px 80px rgba(0,0,0,0.6);
+  }
+  .about-close {
+    position: absolute; top: 14px; right: 16px;
+    background: none; border: none; color: rgba(255,255,255,0.4);
+    font-size: 22px; cursor: pointer; line-height: 1;
+    transition: color 0.15s;
+  }
+  .about-close:hover { color: var(--gold); }
+  .about-title {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--gold); margin-bottom: 6px;
+  }
+  .about-heading { font-size: 22px; font-weight: 800; margin-bottom: 6px; }
+  .about-desc { font-size: 13px; color: rgba(255,255,255,0.5); margin-bottom: 28px; line-height: 1.6; }
+  .team-list { display: flex; flex-direction: column; gap: 12px; }
+  .team-card {
+    display: flex; align-items: center; gap: 14px;
+    background: rgba(0,0,0,0.25);
+    border: 1px solid rgba(245,200,66,0.12);
+    border-radius: 12px; padding: 14px 16px;
+    text-decoration: none; transition: all 0.18s;
+  }
+  .team-card:hover {
+    border-color: rgba(245,200,66,0.4);
+    background: rgba(245,200,66,0.06);
+    transform: translateY(-1px);
+  }
+  .team-avatar {
+    width: 42px; height: 42px; border-radius: 50%;
+    background: var(--green-mid);
+    border: 1.5px solid rgba(245,200,66,0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 700; color: var(--gold); flex-shrink: 0;
+  }
+  .team-info { flex: 1; }
+  .team-name { font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 2px; }
+  .team-role { font-size: 11px; color: rgba(255,255,255,0.4); letter-spacing: 0.04em; }
+  .team-li-icon { color: rgba(245,200,66,0.5); flex-shrink: 0; transition: color 0.15s; }
+  .team-card:hover .team-li-icon { color: var(--gold); }
+</style>
+</head>
+<body>
+
+<!-- ═══ HERO BANNER ═══ -->
+<div class="site-banner">
+  <img src="assets/images/hh-goa-banner.png" alt="Hacker House Goa 2026 — GOA, INDIA · 28–31 OCT 2026" onerror="this.parentElement.style.display='none'">
+</div>
+<div class="banner-cta-row">
+  <span style="font-size:13px; color:rgba(255,255,255,0.55); letter-spacing:0.06em; text-transform:uppercase; font-weight:500;">Hacker House Goa 2026 · 28–31 Oct</span>
+  <div class="banner-sep"></div>
+  <a href="https://hhgoa.com/" target="_blank" rel="noopener" class="banner-btn banner-btn-site">
+    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/>
+    </svg>
+    hhgoa.com
+  </a>
+  <a href="https://hacker-house-goa-2026.devfolio.co/" target="_blank" rel="noopener" class="banner-btn banner-btn-apply">
+    Apply Now
+    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+    </svg>
+  </a>
+  <div class="banner-sep"></div>
+  <button class="banner-btn banner-btn-site" id="aboutBtn" type="button">
+    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+    </svg>
+    About Us
+  </button>
+</div>
+
+<!-- ═══ ABOUT MODAL ═══ -->
+<div class="about-overlay" id="aboutOverlay">
+  <div class="about-modal">
+    <button class="about-close" id="aboutClose">&times;</button>
+    <div class="about-title">The Team</div>
+    <h2 class="about-heading">Meet the Builders 🌴</h2>
+    <p class="about-desc">The folks behind the HH Goa 2026 Builder ID Card generator.</p>
+    <div class="team-list">
+      <a href="https://www.linkedin.com/in/tanishka-2five/" target="_blank" rel="noopener" class="team-card">
+        <div class="team-avatar">TS</div>
+        <div class="team-info">
+          <div class="team-name">Tanishka Singh</div>
+          <div class="team-role">linkedin.com/in/tanishka-2five</div>
+        </div>
+        <svg class="team-li-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
+        </svg>
+      </a>
+      <a href="https://www.linkedin.com/in/tarushjain18/" target="_blank" rel="noopener" class="team-card">
+        <div class="team-avatar">TJ</div>
+        <div class="team-info">
+          <div class="team-name">Tarush Jain</div>
+          <div class="team-role">linkedin.com/in/tarushjain18</div>
+        </div>
+        <svg class="team-li-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
+        </svg>
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ POSTER IMAGE ═══ -->
+<div class="poster-banner">
+  <img src="assets/images/hh-goa-poster.png" alt="Hacker House Goa 2026 Poster">
+</div>
+
+
+
+<div class="hero">
+  <h1>Your <em>Builder ID Card</em><br>is one upload away</h1>
+  <p class="hero-sub">Photo → Edit → Fill → Download → <strong>#FrameInGoa</strong></p>
+</div>
+
+<div class="main-grid">
+
+  <!-- COLUMN 1: Fields -->
+  <div class="panel panel-fields">
+    <div class="panel-label">Your Details</div>
+
+    <div class="upload-zone" id="uploadZone">
+      <input type="file" id="photoInput" accept="image/*,.heic,.heif">
+      <div class="upload-icon" id="uploadIconWrap">
+        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/>
+        </svg>
+      </div>
+      <div class="upload-main" id="uploadMainText">Drop your photo here</div>
+      <div class="upload-sub" id="uploadSubText">JPG · PNG · HEIC — any crop, any size</div>
+    </div>
+
+    <div class="field">
+      <label for="nameInput">Your Name</label>
+      <input type="text" id="nameInput" placeholder="Tarush Jain" maxlength="26">
+    </div>
+    <div class="field">
+      <label for="stackInput">Stack / Role</label>
+      <input type="text" id="stackInput" placeholder="Full Stack Developer" maxlength="40">
+    </div>
+    <div class="field">
+      <label for="titleInput">Builder Title</label>
+      <input type="text" id="titleInput" placeholder="Bug Whisperer" maxlength="32">
+      <button class="gen-btn" id="genTitleBtn" type="button">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/>
+        </svg>
+        <span id="genBtnText">Generate with AI</span>
+        <div class="spinner" id="genSpinner"></div>
+      </button>
+    </div>
+
+  </div>
+
+  <!-- COLUMN 2: Photo Editor -->
+  <div class="panel">
+    <div class="panel-label">Edit Photo</div>
+
+    <div id="editorEmpty" style="aspect-ratio:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; color:rgba(255,255,255,0.3); font-size:13px; text-align:center; padding:20px; border:1px dashed rgba(245,200,66,0.15); border-radius:12px; background:rgba(0,0,0,0.2);">
+      <svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.4" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"/>
+      </svg>
+      Upload a photo to start editing
+    </div>
+
+    <div class="photo-editor-wrap" id="photoEditorWrap">
+      <div class="editor-canvas-wrap" id="editorCanvasWrap">
+        <canvas id="editorCanvas"></canvas>
+      </div>
+
+      <div class="zoom-row">
+        <label>Zoom</label>
+        <input type="range" id="zoomSlider" min="50" max="300" value="100" step="1">
+        <span id="zoomLabel" style="font-size:11px; color:var(--gold); min-width:36px; text-align:right;">100%</span>
+      </div>
+
+      <div class="editor-controls">
+        <button class="btn btn-outline btn-sm" id="rotateCCW" title="Rotate counter-clockwise">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3"/>
+          </svg>
+          CCW
+        </button>
+        <button class="btn btn-outline btn-sm" id="rotateCW" title="Rotate clockwise">
+          CW
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 15l6-6m0 0l-6-6m6 6H9a6 6 0 000 12h3"/>
+          </svg>
+        </button>
+        <button class="btn btn-outline btn-sm" id="resetPhoto">Reset</button>
+        <button class="btn btn-gold btn-sm" id="applyPhoto">Apply ✓</button>
+      </div>
+      <div style="font-size:11px; color:var(--muted); text-align:center;">Drag to pan · Pinch or slider to zoom</div>
+    </div>
+  </div>
+
+  <!-- COLUMN 3: Card Preview -->
+  <div class="panel">
+    <div class="panel-label">Card Preview</div>
+    <div class="preview-wrap">
+      <div id="emptyState" class="empty-state">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" opacity="0.4">
+          <rect x="3" y="4" width="18" height="16" rx="2"/>
+          <circle cx="9" cy="10" r="2"/>
+          <path d="M21 20L15 14l-3 3-2-2-4 4"/>
+        </svg>
+        Upload a photo and fill in your details to preview your card
+      </div>
+      <div class="card-canvas-wrap" id="cardCanvasWrap" style="display:none;">
+        <canvas id="cardCanvas" width="1086" height="1448"></canvas>
+      </div>
+      <div class="actions" style="width:100%; max-width:360px;">
+        <button class="btn btn-gold" id="downloadBtn" disabled>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/>
+          </svg>
+          Download PNG
+        </button>
+        <button class="btn btn-x" id="shareBtn" title="Save card &amp; share on X">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.73-8.835L1.254 2.25H8.08l4.261 5.636zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+          </svg>
+          Share
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div id="toast"></div>
+
+<footer>
+  <strong>HH Goa 2026</strong> · Build · Beach · Belong
+</footer>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  HH GOA 2026 — BUILDER ID CARD GENERATOR
+//  Modified: Uses card-frame.png as static background
+// ═══════════════════════════════════════════════════════
+
+// ── ELEMENTS
+const photoInput      = document.getElementById('photoInput');
+const uploadZone      = document.getElementById('uploadZone');
+const uploadMainTx    = document.getElementById('uploadMainText');
+const uploadSubTx     = document.getElementById('uploadSubText');
+const uploadIconWrap  = document.getElementById('uploadIconWrap');
+const nameInput       = document.getElementById('nameInput');
+const stackInput      = document.getElementById('stackInput');
+const titleInput      = document.getElementById('titleInput');
+const genTitleBtn     = document.getElementById('genTitleBtn');
+const genBtnText      = document.getElementById('genBtnText');
+const genSpinner      = document.getElementById('genSpinner');
+const downloadBtn     = document.getElementById('downloadBtn');
+const shareBtn        = document.getElementById('shareBtn');
+const toast           = document.getElementById('toast');
+
+// Photo editor
+const editorEmpty     = document.getElementById('editorEmpty');
+const photoEditorWrap = document.getElementById('photoEditorWrap');
+const editorCanvasWrap= document.getElementById('editorCanvasWrap');
+const editorCanvas    = document.getElementById('editorCanvas');
+const editorCtx       = editorCanvas.getContext('2d');
+const zoomSlider      = document.getElementById('zoomSlider');
+const zoomLabel       = document.getElementById('zoomLabel');
+const rotateCWBtn     = document.getElementById('rotateCW');
+const rotateCCWBtn    = document.getElementById('rotateCCW');
+const resetPhotoBtn   = document.getElementById('resetPhoto');
+const applyPhotoBtn   = document.getElementById('applyPhoto');
+
+// Card preview
+const emptyState      = document.getElementById('emptyState');
+const cardCanvasWrap  = document.getElementById('cardCanvasWrap');
+const cardCanvas      = document.getElementById('cardCanvas');
+const cardCtx         = cardCanvas.getContext('2d');
+
+// ── STATE
+let rawPhoto   = null;   // Original uploaded Image object
+let photoState = {       // Current editor state
+  x: 0, y: 0,           // pan offset (px in canvas-space)
+  zoom: 1,
+  rotation: 0            // degrees
+};
+let appliedPhoto = null; // ImageBitmap after apply — used in card render
+
+// ── BACKGROUND IMAGE — loaded from assets folder (NOT base64)
+const bgImg = new Image();
+bgImg.crossOrigin = 'anonymous';
+bgImg.src = 'assets/images/card-frame.png';
+bgImg.onload = () => {
+  // If user already filled fields, re-render
+  scheduleCardRender();
+};
+bgImg.onerror = () => {
+  console.warn('Background image failed to load. Make sure assets/images/card-frame.png exists.');
+};
+
+// ── EDITOR CANVAS SIZING
+function resizeEditorCanvas() {
+  const wrap = editorCanvasWrap;
+  const size = wrap.clientWidth;
+  editorCanvas.width  = size;
+  editorCanvas.height = size;
+  drawEditor();
+}
+window.addEventListener('resize', resizeEditorCanvas);
+
+// ── DRAW EDITOR PREVIEW (the left panel photo editor)
+function drawEditor() {
+  if (!rawPhoto) return;
+  const W = editorCanvas.width;
+  const H = editorCanvas.height;
+  editorCtx.clearRect(0, 0, W, H);
+
+  editorCtx.save();
+  editorCtx.translate(W/2 + photoState.x, H/2 + photoState.y);
+  editorCtx.rotate(photoState.rotation * Math.PI / 180);
+  editorCtx.scale(photoState.zoom, photoState.zoom);
+
+  const iw = rawPhoto.naturalWidth;
+  const ih = rawPhoto.naturalHeight;
+  editorCtx.drawImage(rawPhoto, -iw/2, -ih/2, iw, ih);
+
+  editorCtx.restore();
+}
+
+// ── CARD CANVAS DIMENSIONS
+// card-frame.png natural: 1086×1448 (aspect ratio 0.75)
+const CARD_W = 1086;
+const CARD_H = 1448;
+
+// ── POSITIONS — pixel-accurate from card-frame.png analysis
+//
+// The artwork has a decorative circular frame (with pink/gold ring).
+// Outer circle: center=(550,685), outer-radius≈364px
+// Inner usable area (inside the decorative ring):
+//   We fill this with the user photo, radius≈316px
+//
+const PHOTO_CX_FRAC  = 0.5065;   // 550 / 1086
+const PHOTO_CY_FRAC  = 0.4731;   // 685 / 1448
+const PHOTO_R_FRAC   = 0.2910;   // 316 / 1086 — inside decorative ring
+
+// Text zones — measured from actual label/text rows in the artwork:
+//   'YOUR NAME' bold text zone:  row ~1141  (frac 0.788)
+//   Stack / Title values zone:   row ~1269  (frac 0.876)
+const NAME_Y_FRAC    = 0.788;
+const STACK_Y_FRAC   = 0.876;
+const TITLE_Y_FRAC   = 0.876;   // same row, different column
+
+// Horizontal column positions (split by center divider line)
+const STACK_X_FRAC   = 0.270;
+const TITLE_X_FRAC   = 0.730;
+
+let renderScheduled = false;
+function scheduleCardRender() {
+  if (renderScheduled) return;
+  renderScheduled = true;
+  requestAnimationFrame(() => {
+    renderScheduled = false;
+    renderCard();
+  });
+}
+
+function renderCard() {
+  // Always show the card canvas once bg is loaded (even without photo)
+  if (!bgImg.complete || bgImg.naturalWidth === 0) return;
+
+  cardCanvas.width  = CARD_W;
+  cardCanvas.height = CARD_H;
+
+  // 1. Draw background
+  cardCtx.drawImage(bgImg, 0, 0, CARD_W, CARD_H);
+
+  const pCX = CARD_W * PHOTO_CX_FRAC;
+  const pCY = CARD_H * PHOTO_CY_FRAC;
+  const photoR = CARD_W * PHOTO_R_FRAC;
+
+  // 2. Draw user photo if available
+  if (appliedPhoto) {
+    cardCtx.save();
+    cardCtx.beginPath();
+    cardCtx.arc(pCX, pCY, photoR, 0, Math.PI * 2);
+    cardCtx.clip();
+    cardCtx.drawImage(appliedPhoto, pCX - photoR, pCY - photoR, photoR*2, photoR*2);
+    cardCtx.restore();
+  }
+
+  // 3. Text
+  const name  = nameInput.value.trim()  || 'Your Name';
+  const stack = stackInput.value.trim() || 'Frontend Engineer';
+  const title = titleInput.value.trim() || 'Goa Growth Hacker';
+
+  cardCtx.textAlign    = 'center';
+  cardCtx.textBaseline = 'middle';
+  cardCtx.shadowBlur   = 0;
+
+  // NAME — bold, sized to match the "YOUR NAME" zone in the artwork
+  const nameSz = name.length > 20 ? 44 : name.length > 14 ? 52 : 62;
+  cardCtx.font      = `800 ${nameSz}px "Space Grotesk", sans-serif`;
+  cardCtx.fillStyle = '#1a2e1a';
+  cardCtx.fillText(name, CARD_W * PHOTO_CX_FRAC, CARD_H * NAME_Y_FRAC);
+
+  // STACK — left column, compact
+  cardCtx.font      = `500 30px "Space Grotesk", sans-serif`;
+  cardCtx.fillStyle = '#1a2e1a';
+  cardCtx.fillText(stack, CARD_W * STACK_X_FRAC, CARD_H * STACK_Y_FRAC);
+
+  // TITLE — right column, same size as stack
+  cardCtx.fillText(title, CARD_W * TITLE_X_FRAC, CARD_H * TITLE_Y_FRAC);
+
+  // Show card
+  emptyState.style.display     = 'none';
+  cardCanvasWrap.style.display = 'block';
+  downloadBtn.disabled         = false;
+}
+
+// ── APPLY PHOTO — bake current editor state into a square ImageBitmap
+// The offscreen canvas is CARD circle diameter × CARD circle diameter,
+// so it maps 1:1 onto the card's photo circle.
+async function applyCurrentEdit() {
+  if (!rawPhoto) return;
+
+  const cardCircleR  = CARD_W * PHOTO_R_FRAC;     // e.g. ~331px
+  const cardCircleD  = cardCircleR * 2;             // full circle diameter
+
+  // Editor canvas size (the on-screen editor square)
+  const edW          = editorCanvas.width || editorCanvasWrap.clientWidth || 300;
+
+  // Scale factor: how many card-pixels per editor-pixel
+  // In the editor, 1 editor-px of pan/zoom corresponds to (cardCircleD/edW) card-px
+  const scale        = cardCircleD / edW;
+
+  const offscreen = document.createElement('canvas');
+  offscreen.width  = cardCircleD;
+  offscreen.height = cardCircleD;
+  const ctx2 = offscreen.getContext('2d');
+
+  ctx2.translate(
+    cardCircleD/2 + photoState.x * scale,
+    cardCircleD/2 + photoState.y * scale
+  );
+  ctx2.rotate(photoState.rotation * Math.PI / 180);
+  ctx2.scale(photoState.zoom * scale, photoState.zoom * scale);
+
+  const iw = rawPhoto.naturalWidth;
+  const ih = rawPhoto.naturalHeight;
+  ctx2.drawImage(rawPhoto, -iw/2, -ih/2, iw, ih);
+
+  appliedPhoto = await createImageBitmap(offscreen);
+  scheduleCardRender();
+}
+
+// ── UPLOAD
+function handleFile(file) {
+  if (!file || !file.type.match(/image/)) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      rawPhoto = img;
+      resetEditorState();
+      showEditor();
+      applyCurrentEdit();
+      uploadMainTx.textContent = file.name.length > 22 ? file.name.slice(0,20)+'…' : file.name;
+      uploadSubTx.textContent  = 'Tap to change photo';
+      uploadIconWrap.style.display = 'none';
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+photoInput.addEventListener('change', e => handleFile(e.target.files[0]));
+uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('drag-over'); });
+uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag-over'));
+uploadZone.addEventListener('drop', e => {
+  e.preventDefault();
+  uploadZone.classList.remove('drag-over');
+  handleFile(e.dataTransfer.files[0]);
+});
+
+function resetEditorState() {
+  // Fit photo into canvas: centre it and compute initial zoom to fill circle
+  if (!rawPhoto) return;
+  const edW     = editorCanvas.width || editorCanvasWrap.clientWidth;
+  const circleR = edW * 0.44; // matches the ::before circle guide (88% / 2)
+  const imgR    = Math.min(rawPhoto.naturalWidth, rawPhoto.naturalHeight) / 2;
+  const fitZoom = circleR / imgR;
+
+  photoState = { x: 0, y: 0, zoom: fitZoom, rotation: 0 };
+  zoomSlider.value = Math.round(fitZoom * 100);
+  zoomLabel.textContent = Math.round(fitZoom * 100) + '%';
+}
+
+function showEditor() {
+  editorEmpty.style.display     = 'none';
+  photoEditorWrap.classList.add('visible');
+  resizeEditorCanvas();
+}
+
+// ── ZOOM SLIDER
+zoomSlider.addEventListener('input', () => {
+  photoState.zoom = zoomSlider.value / 100;
+  zoomLabel.textContent = zoomSlider.value + '%';
+  drawEditor();
+  scheduleCardRender();
+  applyCurrentEdit();
+});
+
+// ── ROTATION BUTTONS
+rotateCWBtn.addEventListener('click', () => {
+  photoState.rotation = (photoState.rotation + 90) % 360;
+  drawEditor();
+  applyCurrentEdit();
+});
+rotateCCWBtn.addEventListener('click', () => {
+  photoState.rotation = (photoState.rotation - 90 + 360) % 360;
+  drawEditor();
+  applyCurrentEdit();
+});
+
+// ── RESET
+resetPhotoBtn.addEventListener('click', () => {
+  resetEditorState();
+  drawEditor();
+  applyCurrentEdit();
+});
+
+// ── APPLY (explicit confirm + toast)
+applyPhotoBtn.addEventListener('click', async () => {
+  await applyCurrentEdit();
+  showToast('✦ Photo applied to card!');
+});
+
+// ── DRAG TO PAN (mouse)
+let isDragging = false, dragStart = { x:0, y:0 }, panStart = { x:0, y:0 };
+
+editorCanvas.addEventListener('mousedown', e => {
+  isDragging = true;
+  dragStart  = { x: e.clientX, y: e.clientY };
+  panStart   = { x: photoState.x, y: photoState.y };
+  e.preventDefault();
+});
+window.addEventListener('mousemove', e => {
+  if (!isDragging) return;
+  photoState.x = panStart.x + (e.clientX - dragStart.x);
+  photoState.y = panStart.y + (e.clientY - dragStart.y);
+  drawEditor();
+  scheduleCardRender();
+});
+window.addEventListener('mouseup', () => {
+  if (isDragging) { isDragging = false; applyCurrentEdit(); }
+});
+
+// ── TOUCH PAN + PINCH ZOOM
+let lastTouches = null;
+
+editorCanvas.addEventListener('touchstart', e => {
+  lastTouches = Array.from(e.touches).map(t => ({ x: t.clientX, y: t.clientY }));
+  e.preventDefault();
+}, { passive: false });
+
+editorCanvas.addEventListener('touchmove', e => {
+  const touches = Array.from(e.touches).map(t => ({ x: t.clientX, y: t.clientY }));
+
+  if (touches.length === 1 && lastTouches.length === 1) {
+    // Single finger pan
+    photoState.x += touches[0].x - lastTouches[0].x;
+    photoState.y += touches[0].y - lastTouches[0].y;
+    drawEditor();
+    scheduleCardRender();
+  } else if (touches.length === 2 && lastTouches.length === 2) {
+    // Pinch zoom
+    const prevDist = Math.hypot(lastTouches[0].x - lastTouches[1].x, lastTouches[0].y - lastTouches[1].y);
+    const currDist = Math.hypot(touches[0].x - touches[1].x,         touches[0].y - touches[1].y);
+    const ratio    = currDist / prevDist;
+    photoState.zoom = Math.max(0.5, Math.min(3, photoState.zoom * ratio));
+    zoomSlider.value  = Math.round(photoState.zoom * 100);
+    zoomLabel.textContent = Math.round(photoState.zoom * 100) + '%';
+    drawEditor();
+    scheduleCardRender();
+  }
+
+  lastTouches = touches;
+  e.preventDefault();
+}, { passive: false });
+
+editorCanvas.addEventListener('touchend', e => {
+  lastTouches = null;
+  applyCurrentEdit();
+  e.preventDefault();
+}, { passive: false });
+
+// ── WHEEL ZOOM
+editorCanvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  const delta = e.deltaY < 0 ? 1.07 : 0.93;
+  photoState.zoom = Math.max(0.5, Math.min(3, photoState.zoom * delta));
+  zoomSlider.value  = Math.round(photoState.zoom * 100);
+  zoomLabel.textContent = Math.round(photoState.zoom * 100) + '%';
+  drawEditor();
+  scheduleCardRender();
+  applyCurrentEdit();
+}, { passive: false });
+
+// ── LIVE UPDATE from text inputs
+[nameInput, stackInput, titleInput].forEach(inp => {
+  inp.addEventListener('input', () => scheduleCardRender());
+});
+
+// ── AI TITLE
+genTitleBtn.addEventListener('click', async () => {
+  const stack = stackInput.value.trim() || 'software development';
+  genBtnText.textContent = 'Generating…';
+  genSpinner.style.display = 'block';
+  genTitleBtn.disabled = true;
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6', max_tokens: 60,
+        messages: [{ role: 'user', content: 'Generate a creative, fun hacker builder title for someone whose stack/role is: "' + stack + '". 2-4 words, punchy. Examples: "Bug Whisperer", "Wizard of Edge Cases", "Async Prophet", "Keeper of Uptime". Reply with ONLY the title, no quotes, no explanation.' }]
+      })
+    });
+    const data = await res.json();
+    titleInput.value = data.content?.[0]?.text?.trim() || 'Legendary Deployer';
+    scheduleCardRender();
+  } catch { titleInput.value = 'Legendary Deployer'; }
+  finally { genBtnText.textContent = 'Generate with AI'; genSpinner.style.display = 'none'; genTitleBtn.disabled = false; }
+});
+
+// ── DOWNLOAD
+downloadBtn.addEventListener('click', () => {
+  // Re-render at full resolution for download
+  const DL_W = CARD_W;
+  const DL_H = CARD_H;
+  const dlCanvas = document.createElement('canvas');
+  dlCanvas.width  = DL_W;
+  dlCanvas.height = DL_H;
+  const dlCtx = dlCanvas.getContext('2d');
+
+  // Background
+  dlCtx.drawImage(bgImg, 0, 0, DL_W, DL_H);
+
+  const pCX    = DL_W * PHOTO_CX_FRAC;
+  const pCY    = DL_H * PHOTO_CY_FRAC;
+  const photoR = DL_W * PHOTO_R_FRAC;
+
+  // Photo
+  if (appliedPhoto) {
+    dlCtx.save();
+    dlCtx.beginPath();
+    dlCtx.arc(pCX, pCY, photoR, 0, Math.PI * 2);
+    dlCtx.clip();
+    dlCtx.drawImage(appliedPhoto, pCX - photoR, pCY - photoR, photoR*2, photoR*2);
+    dlCtx.restore();
+  }
+
+  // Text
+  const name  = nameInput.value.trim()  || 'Your Name';
+  const stack = stackInput.value.trim() || 'Frontend Engineer';
+  const title = titleInput.value.trim() || 'Goa Growth Hacker';
+
+  dlCtx.textAlign    = 'center';
+  dlCtx.textBaseline = 'middle';
+  dlCtx.shadowBlur   = 0;
+
+  const nameSz = name.length > 20 ? 44 : name.length > 14 ? 52 : 62;
+  dlCtx.font      = `800 ${nameSz}px "Space Grotesk", sans-serif`;
+  dlCtx.fillStyle = '#1a2e1a';
+  dlCtx.fillText(name, DL_W * PHOTO_CX_FRAC, DL_H * NAME_Y_FRAC);
+
+  dlCtx.font = `500 30px "Space Grotesk", sans-serif`;
+  dlCtx.fillText(stack, DL_W * STACK_X_FRAC, DL_H * STACK_Y_FRAC);
+  dlCtx.fillText(title, DL_W * TITLE_X_FRAC, DL_H * TITLE_Y_FRAC);
+
+  const a = document.createElement('a');
+  a.download = 'hh-goa-2026-' + (nameInput.value.trim() || 'builder').toLowerCase().replace(/\s+/g,'-') + '.png';
+  a.href = dlCanvas.toDataURL('image/png');
+  a.click();
+  showToast('⬇ Downloaded! Go ship it.');
+});
+
+// ── SHARE
+shareBtn.addEventListener('click', () => {
+  const n = nameInput.value.trim() || 'a builder';
+  const s = stackInput.value.trim() ? ' (' + stackInput.value.trim() + ')' : '';
+
+  // Step 1: auto-download the card so user has it ready to attach
+  const dlCanvas = document.createElement('canvas');
+  dlCanvas.width  = CARD_W;
+  dlCanvas.height = CARD_H;
+  const dlCtx = dlCanvas.getContext('2d');
+  dlCtx.drawImage(bgImg, 0, 0, CARD_W, CARD_H);
+  const pCX = CARD_W * PHOTO_CX_FRAC, pCY = CARD_H * PHOTO_CY_FRAC, photoR = CARD_W * PHOTO_R_FRAC;
+  if (appliedPhoto) {
+    dlCtx.save();
+    dlCtx.beginPath();
+    dlCtx.arc(pCX, pCY, photoR, 0, Math.PI * 2);
+    dlCtx.clip();
+    dlCtx.drawImage(appliedPhoto, pCX - photoR, pCY - photoR, photoR*2, photoR*2);
+    dlCtx.restore();
+  }
+  const name  = nameInput.value.trim()  || 'Your Name';
+  const stack = stackInput.value.trim() || 'Frontend Engineer';
+  const title = titleInput.value.trim() || 'Goa Growth Hacker';
+  dlCtx.textAlign = 'center'; dlCtx.textBaseline = 'middle'; dlCtx.shadowBlur = 0;
+  const nameSz = name.length > 20 ? 44 : name.length > 14 ? 52 : 62;
+  dlCtx.font = `800 ${nameSz}px "Space Grotesk", sans-serif`;
+  dlCtx.fillStyle = '#1a2e1a';
+  dlCtx.fillText(name, CARD_W * PHOTO_CX_FRAC, CARD_H * NAME_Y_FRAC);
+  dlCtx.font = `500 30px "Space Grotesk", sans-serif`;
+  dlCtx.fillText(stack, CARD_W * STACK_X_FRAC, CARD_H * STACK_Y_FRAC);
+  dlCtx.fillText(title, CARD_W * TITLE_X_FRAC, CARD_H * TITLE_Y_FRAC);
+
+  const a = document.createElement('a');
+  a.download = 'hh-goa-2026-' + (nameInput.value.trim() || 'builder').toLowerCase().replace(/\s+/g, '-') + '.png';
+  a.href = dlCanvas.toDataURL('image/png');
+  a.click();
+
+  // Step 2: open X with tweet text + hhgoa.com URL (triggers X link preview card)
+  const tweetText = `Just got my Builder ID for HackHouse Goa 2026 🌴⚡\n\n${n}${s} — shipping wild things by the sea.\n\n#FrameInGoa #HHGoa2026\n\nhttps://hhgoa.com`;
+  const tweetUrl = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(tweetText);
+  setTimeout(() => window.open(tweetUrl, '_blank'), 400);
+
+  showToast('⬇ Card saved — attach it to your tweet!');
+});
+
+// ── ABOUT MODAL
+const aboutBtn     = document.getElementById('aboutBtn');
+const aboutOverlay = document.getElementById('aboutOverlay');
+const aboutClose   = document.getElementById('aboutClose');
+
+aboutBtn.addEventListener('click', () => aboutOverlay.classList.add('open'));
+aboutClose.addEventListener('click', () => aboutOverlay.classList.remove('open'));
+aboutOverlay.addEventListener('click', e => { if (e.target === aboutOverlay) aboutOverlay.classList.remove('open'); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') aboutOverlay.classList.remove('open'); });
+
+// ── TOAST
+function showToast(msg) {
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2800);
+}
+
+// ── INIT: render card with just the background as soon as bg loads
+bgImg.addEventListener('load', () => {
+  scheduleCardRender();
+});
+// Also try immediately in case it was cached
+if (bgImg.complete) scheduleCardRender();
+
+</script>
+</body>
+</html>
