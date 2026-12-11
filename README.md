@@ -40,9 +40,12 @@ Deploy by uploading the folder to any static host (GitHub Pages, Netlify, Vercel
 
 HTML · CSS · vanilla JavaScript · Canvas 2D API
 
-## Author
+## Authors
 
-Built by [Tarush Jain](https://github.com/tarush-jain18) for HackHouse Goa 2026.
+- [Tarush Jain](https://github.com/tarush-jain18)
+- [Tanishka Singh](https://github.com/Tanscode24)
+
+Built for HackHouse Goa 2026.
 
 ## License
 
